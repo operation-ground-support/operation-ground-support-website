@@ -346,6 +346,28 @@ export const org = {
     platform: 'Donorbox' as string | null,
     /** The hosted campaign page. The Donate page embeds this campaign's form. */
     url: 'https://donorbox.org/operation-ground-support' as string | null,
+    /**
+     * The organization's page on PayPal Giving Fund, offered under the form as the way to give
+     * without fees: PayPal covers them there. The money reaches us as a monthly grant from the
+     * fund, a few weeks late, with the donor's name only if they chose to share it, so it is the
+     * second choice on the page and Donorbox the first.
+     */
+    givingFundUrl: 'https://www.paypal.com/US/fundraiser/charity/6139945' as string | null,
+    /**
+     * Zelle, set up with the bank rather than through Donorbox. A gift arrives with only the
+     * sender's name, so it is entered in Donorbox by hand, and the page asks donors to email for a
+     * receipt.
+     */
+    zelle: {
+      /** The Zelle tag a donor sends to. Null hides the Zelle line. */
+      tag: 'operation-ground-support' as string | null,
+      /**
+       * The account name a sender's bank shows for the tag, which the page tells donors to check
+       * before they send, since a Zelle payment cannot be undone. Fill it in only once someone has
+       * seen it from an account at another bank; until then the page leaves that sentence out.
+       */
+      recipient: null as string | null,
+    },
   },
 
   /**

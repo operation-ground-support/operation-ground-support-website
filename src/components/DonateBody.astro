@@ -8,6 +8,9 @@
  * language are all set in the Donorbox dashboard, not here. It is the only third-party script on
  * the site, and it loads on this page alone.
  *
+ * Under the form are the two other ways to give, as notes: PayPal Giving Fund, where PayPal covers
+ * the fees, and Zelle, from the donor's own bank. Their details are in `org.donate`.
+ *
  * Inside `<dbox-widget>` is a plain link to the hosted campaign page. The widget draws into a
  * shadow root, which hides that link once it loads; if the script is blocked or the visitor is
  * offline, the link is what shows, so the page is never empty.
@@ -34,6 +37,38 @@ const text = {
     en: 'Note: Card payments carry a processing fee, and Donorbox adds a platform fee (typically ~5% in total). By default, there is a ticked option on the form to add both fees on top of your gift so that they do not come out of it.',
     es: 'Nota: Los pagos con tarjeta tienen una comisión de procesamiento, y Donorbox cobra además una comisión de plataforma (en total, normalmente alrededor del 5 %). De forma predeterminada, el formulario tiene marcada una opción para sumar ambas comisiones a su donación, de modo que no se descuenten de ella.',
   },
+  // Around the link to the PayPal Giving Fund page, whose name is the link text in both languages.
+  givingFund: {
+    before: { en: 'Or give through ', es: 'O done a través de ' },
+    after: {
+      en: ', where PayPal covers the processing fees.',
+      es: ', donde PayPal cubre las comisiones de procesamiento.',
+    },
+  },
+  // Around the Zelle tag and the email address. Each piece after the first starts with its own
+  // space, so the markup can run them together.
+  zelle: {
+    before: {
+      en: "Or send your gift with Zelle, from your bank's app, to ",
+      es: 'O envíe su donación con Zelle, desde la aplicación de su banco, a ',
+    },
+    check: {
+      en: (name: string) => ` A Zelle payment cannot be undone, so before sending, check that your bank shows the recipient as ${name}.`,
+      es: (name: string) => ` Un pago con Zelle no se puede deshacer, así que antes de enviarlo confirme que su banco muestra como destinatario a ${name}.`,
+    },
+    // A Zelle payment arrives with only the sender's name, so the receipt has to be asked for, and
+    // the email has to carry what it takes to find the payment.
+    receipt: {
+      before: {
+        en: ' Zelle does not send a receipt. If you need one for your taxes, email ',
+        es: ' Zelle no envía recibos. Si necesita uno para sus impuestos, escríbanos a ',
+      },
+      after: {
+        en: ' with your name, the amount, and the date.',
+        es: ' con su nombre, el monto y la fecha.',
+      },
+    },
+  },
 }
 ---
 
@@ -51,6 +86,23 @@ const text = {
         </dbox-widget>
       </div>
       <p class="note">{pick(text.note, locale)}</p>
+      {
+        org.donate.givingFundUrl && (
+          // On one line: a line break between the link and the text around it would print as a
+          // space before the comma.
+          <p class="note">
+            {pick(text.givingFund.before, locale)}<a href={org.donate.givingFundUrl} rel="noopener">PayPal Giving Fund</a>{pick(text.givingFund.after, locale)}
+          </p>
+        )
+      }
+      {
+        org.donate.zelle.tag && (
+          // On one line, for the same reason.
+          <p class="note">
+            {pick(text.zelle.before, locale)}<span class="zelle-tag">{org.donate.zelle.tag}</span>.{org.donate.zelle.recipient && pick(text.zelle.check, locale)(org.donate.zelle.recipient)}{pick(text.zelle.receipt.before, locale)}<a href={`mailto:${org.email}`}>{org.email}</a>{pick(text.zelle.receipt.after, locale)}
+          </p>
+        )
+      }
     </>
   )
 }
@@ -74,5 +126,13 @@ const text = {
     margin-block-start: var(--space-m);
     color: var(--ink-muted);
     font-size: var(--text-sm);
+  }
+
+  /* Something to type into a banking app, so it is set like the EIN in the transparency bar, and
+     kept on one line: broken at a hyphen, it reads as two words. */
+  .zelle-tag {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    color: var(--ink);
+    white-space: nowrap;
   }
 </style>
