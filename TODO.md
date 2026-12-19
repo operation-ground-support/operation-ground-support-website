@@ -4,9 +4,8 @@ Check Cloudflare's DMARC management, then need to change to v=DMARC1; p=quaranti
 About a month later, if nothing broke, move to p=reject.
 ```
 
-- Double up 2FA on Donorbox and paypal
 - Zelle tag is "operation-ground-support", need to verify through another banking account
-- Cash App toggle through Stripe settings
+- Test Cash App
 - Make sure apple pay etc is working
 - Venmo -> test amount
 - Link Facebook (need space for integrated logos, we may have Youtube in the future). https://www.facebook.com/profile.php?id=61577838038180
