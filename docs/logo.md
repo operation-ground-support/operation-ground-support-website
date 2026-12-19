@@ -16,6 +16,10 @@ Two marks are in use while the bridge logo is still being drawn:
   the picture a link to the site shows in a text message, a social post, or a chat. Those apps
   take only a bitmap, never an SVG, so `just social-card` renders it from `sign.svg`; rerun it if
   the sign changes. Every page names it as its `og:image` in `Base.astro`.
+- **The profile picture** (`public/social-card-square.png`) is the same, 500 × 500, for uploading
+  to outside services: PayPal Giving Fund, Donorbox, and the like. The sign is small enough to
+  survive the circle most of them crop to. `just social-card` renders it alongside the link
+  preview; nothing on the site uses it.
 
 The bridge is also drawn twice on the homepage: as the "How the bridge works" diagram
 (`src/components/BridgeChain.astro`), and as a suspension bridge with parcels crossing it, just

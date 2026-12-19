@@ -176,7 +176,8 @@ _photo SRC TARGET:
 favicons: _deps
   node tools/favicons.mjs
 
-# Render social-card.png, the picture a pasted link shows, from the road sign, after changing it
+# Render social-card.png (the picture a pasted link shows) and social-card-square.png (a profile
+# picture for outside services) from the road sign, after changing it
 social-card: _deps
   node tools/social-card.mjs
 
