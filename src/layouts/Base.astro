@@ -36,6 +36,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href
 
 /** A fact worth publishing as structured data: present, and not a placeholder standing in for one. */
 const known = (value: string | null | undefined): value is string => Boolean(value) && !isPlaceholder(value)
+
+/** The organization's own accounts elsewhere, which tell a search engine they are the same body. */
+const sameAs = Object.values(org.social).filter(known)
 ---
 
 <html lang={locale}>
@@ -113,6 +116,7 @@ const known = (value: string | null | undefined): value is string => Boolean(val
         ...(known(org.postal_address.zip) ? { postalCode: org.postal_address.zip } : {}),
         addressCountry: 'US',
       },
+      ...(sameAs.length > 0 ? { sameAs } : {}),
     })} />
   </head>
 

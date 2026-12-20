@@ -328,6 +328,21 @@ export const org = {
   email: 'info@operation-ground-support.org',
   phone: '972-325-6470',
 
+  /**
+   * The organization's own accounts on other sites, shown as icons in the footer and published to
+   * search engines as the same organization. Null leaves one out. A new platform also needs its
+   * logo in `SocialLinks.astro`, and the type check fails until it has one.
+   */
+  social: {
+    /**
+     * The Page's numeric address, since it has no username yet. Once it has one, the shorter
+     * `https://www.facebook.com/<username>` reads better wherever someone sees it.
+     */
+    facebook: 'https://www.facebook.com/profile.php?id=61577838038180' as string | null,
+    instagram: null as string | null,
+    youtube: null as string | null,
+  },
+
   // TODO when we get our postal address
   postal_address: {
     street: '',

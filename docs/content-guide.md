@@ -58,8 +58,8 @@ deliberate: a broken file stops the deploy instead of blanking a section of the 
 
 ## Facts about the organization
 
-The EIN, board list, partners, address, and donation link all live in one file: `src/data/org.ts`.
-It has comments explaining each field.
+The EIN, board list, partners, address, donation link, and social media accounts all live in one
+file: `src/data/org.ts`. It has comments explaining each field.
 
 Anything currently set to `null` is a fact nobody has supplied yet, and the site hides that section
 rather than showing an empty one. Run `just audit` (or ask whoever is maintaining the site) to see

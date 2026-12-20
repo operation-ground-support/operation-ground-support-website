@@ -3,6 +3,7 @@
  * The footer repeats the identity facts
  */
 import { addressLines, org } from '../data/org'
+import SocialLinks from './SocialLinks.astro'
 import { useTranslations } from '../i18n/ui'
 import { path, pick, type Locale } from '../i18n/routes'
 
@@ -36,6 +37,7 @@ const latestFiling = org.filings.length > 0 ? org.filings[0] : null
           {org.postal_address.mapUrl ? <a href={org.postal_address.mapUrl} rel="noopener">{address}</a> : address}
         </p>
       )}
+      <SocialLinks />
     </div>
 
     <div class="footer__col">
