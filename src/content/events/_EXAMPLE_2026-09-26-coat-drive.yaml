@@ -24,8 +24,8 @@ start: 2026-09-26T10:00:00-05:00 # NOTE: use `-05:00` suffix during daylight sav
 end: 2026-09-26T13:00:00-05:00
 
 location:
-  en: Grace UMC parking lot
-  es: Estacionamiento de Grace UMC
+  en: Grace UMC
+  es: Grace UMC
 address: 123 Example St, Dallas # optional: shown on its own line under the location
 
 description:
