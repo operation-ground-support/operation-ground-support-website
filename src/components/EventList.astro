@@ -1,14 +1,18 @@
 ---
 /**
- * Upcoming and past events. Each upcoming event is a card: a row of its photos if it has any, a date
- * block, the details, a countdown, and a button. Past events are a plain collapsed list.
+ * Upcoming and past events, each upcoming one drawn as a card (`EventCard.astro`).
+ *
+ * Two forms. On the homepage and the Volunteer page it shows the next six events and names the
+ * last four past ones in a collapsed list, each name linking to its card on the Events page. With
+ * `full`, on the Events page, it shows every event, and the past ones are cards too, with their
+ * photos, newest first and always open: a visible history of things that actually happened.
  *
  * The awkward part of events on a static site: "upcoming" is computed when the site is built, so
  * a page built in August still calls an August event upcoming in September. Two mitigations,
  * both cheap:
  *
- *   1. Every card carries the moment it ends in `data-ends`, and a few lines of script move
- *      anything already over into the past list on load, and fill in each countdown. No
+ *   1. Every upcoming card carries the moment it ends in `data-ends`, and a few lines of script
+ *      move anything already over into the past list on load, and fill in each countdown. No
  *      framework, no hydration.
  *   2. The deploy is rebuilt on a schedule so the no-JavaScript rendering is never far off.
  *      See `docs/operations.md`.
@@ -16,102 +20,34 @@
  * This is the piece Squarespace gives you natively. Doing it by hand is the honest price of the
  * portability the rest of the stack buys.
  *
- * Every date and time here is rendered in Dallas time, deliberately and explicitly. `formatDate`
- * defaults to UTC, which is right for date-only values (`2026-08-27` is midnight UTC, and
- * formatting it in Chicago would show the day before). An event is a moment, not a date: 7 PM in
- * Dallas is already tomorrow in UTC, so formatting an evening event's date in UTC would print the
- * next day beside the correct time, and someone would turn up a day late. An event with a `date`
- * and no `start` yet is a date-only value, and is formatted in UTC like any other.
- *
- * The cards are square and bordered, in a site that otherwise avoids cards, because each is one
- * real, dated event rather than one of a set of features.
+ * Why every date and time is in Dallas time, written out rather than left to the default, is in
+ * `src/lib/events.ts`.
  */
-import { Image } from 'astro:assets'
-import { getCollection } from 'astro:content'
-import { useTranslations, formatDate } from '../i18n/ui'
+import EventCard from './EventCard.astro'
+import { useTranslations } from '../i18n/ui'
 import { tr } from '../i18n/content'
 import { navLink, type Locale } from '../i18n/routes'
+import { loadEvents } from '../lib/events'
 
 interface Props {
   locale: Locale
-  /** Cap the upcoming list; the past list is always capped at 4. */
-  limit?: number
+  /** Every event, past ones as cards. For the Events page. */
+  full?: boolean
 }
 
-const { locale, limit = 6 } = Astro.props
+const { locale, full = false } = Astro.props
 const t = useTranslations(locale)
 
-/** Where every event happens. See the note above on why this is passed explicitly. */
-const TZ = 'America/Chicago'
-const HOUR = 3_600_000
-const intlLocale = locale === 'es' ? 'es-US' : 'en-US'
-
-// "Follow updates" is offered on an event with no sign-up link, but only once there is something
-// to follow: until the first update is posted, the button would lead to an empty page.
-const hasUpdates = (await getCollection('updates', ({ data }) => !data.draft)).length > 0
-const updates = navLink('updates', locale)
-
-function timeLabel(start: Date, end?: Date): string {
-  const fmt = (d: Date) =>
-    new Intl.DateTimeFormat(intlLocale, { hour: 'numeric', minute: '2-digit', timeZone: TZ }).format(d)
-  return end ? `${fmt(start)}–${fmt(end)}` : fmt(start)
-}
-
-const all = (await getCollection('events', ({ data }) => !data.draft))
-  .map(({ id, data }) => {
-    // A timed event is placed in Dallas time. One with only a `date` is that calendar day, read as
-    // midnight UTC and so formatted in UTC. It sorts from 06:00 UTC on the day, and is over at
-    // 06:00 UTC the next morning: midnight in Dallas in winter, 1 AM in summer.
-    const timed = data.start !== undefined
-    const at = (data.start ?? data.date)!
-    const zone = timed ? TZ : 'UTC'
-    const part = (opts: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat(intlLocale, { ...opts, timeZone: zone }).format(at)
-    // `en-CA` is the locale whose dates come out as `YYYY-MM-DD`.
-    const day = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: zone }).format(at)
-
-    return {
-      id,
-      data,
-      sortsAt: timed ? at.getTime() : at.getTime() + 6 * HOUR,
-      ends: timed ? (data.end ?? at) : new Date(at.getTime() + 30 * HOUR),
-      /** The event's day in Dallas, for the countdown. */
-      day,
-      datetime: timed ? at.toISOString() : day,
-      // Spanish short months can end in a full stop ("nov."), which looks like a typo in capitals.
-      month: part({ month: 'short' }).replace(/\.$/, ''),
-      dayOfMonth: part({ day: 'numeric' }),
-      year: part({ year: 'numeric' }),
-      pastDate: formatDate(at, locale, { month: 'short', day: 'numeric', timeZone: zone }),
-      time: timed ? timeLabel(at, data.end) : t('events.timeTbd'),
-    }
-  })
-  .sort((a, b) => a.sortsAt - b.sortsAt)
-
+const all = await loadEvents(locale)
 const now = Date.now()
-const upcoming = all.filter((e) => e.ends.getTime() >= now).slice(0, limit)
-const past = all.filter((e) => e.ends.getTime() < now).reverse().slice(0, 4)
+const upcoming = all.filter((e) => e.ends.getTime() >= now).slice(0, full ? undefined : 6)
+const past = all
+  .filter((e) => e.ends.getTime() < now)
+  .reverse()
+  .slice(0, full ? undefined : 4)
 
-type EventItem = (typeof all)[number]
-
-/** The card's button: the event's own sign-up form, or else the updates page once it has posts. */
-function action({ data }: EventItem) {
-  if (data.signUpUrl) {
-    const label = data.signUpLabel ? tr(data.signUpLabel, locale) : t('cta.volunteer')
-    return { href: data.signUpUrl, label, quiet: false, rel: 'noopener', hreflang: undefined }
-  }
-  if (hasUpdates) {
-    const hreflang = updates.isFallback ? updates.lang : undefined
-    return { href: updates.href, label: t('events.followUpdates'), quiet: true, rel: undefined, hreflang }
-  }
-  return undefined
-}
-
-/** The photos share the card's width equally. 40rem is a card in the two-column grid. */
-const photoSizes = (count: number) => {
-  const share = (whole: number) => Math.round((whole / count) * 100) / 100
-  return `(max-width: 56rem) ${share(100)}vw, ${share(40)}rem`
-}
+const eventsPage = navLink('events', locale)
+const eventsHreflang = eventsPage.isFallback ? eventsPage.lang : undefined
 ---
 
 <section
@@ -125,105 +61,62 @@ const photoSizes = (count: number) => {
 
   <ul class="events__list" data-list="upcoming">
     {
-      upcoming.map((e) => {
-        const button = action(e)
-        const { photos, photoCaption } = e.data
-        return (
-          <li class="event" data-ends={e.ends.toISOString()} data-day={e.day}>
-            {photos.length > 0 && (
-              <figure class="event__photos">
-                <div class="event__frames" data-count={photos.length}>
-                  {photos.map((photo) => (
-                    <Image
-                      src={photo.src}
-                      alt={tr(photo.alt, locale)}
-                      widths={[400, 600, 900, 1200]}
-                      sizes={photoSizes(photos.length)}
-                      loading="lazy"
-                      decoding="async"
-                      style={photo.focus && `object-position: ${photo.focus}`}
-                    />
-                  ))}
-                </div>
-                {photoCaption && <figcaption>{tr(photoCaption, locale)}</figcaption>}
-              </figure>
-            )}
-
-            <div class="event__main">
-              <time class="event__date" datetime={e.datetime}>
-                <span class="event__month">{e.month}</span>
-                <span class="event__day">{e.dayOfMonth}</span>
-                <span class="event__year">{e.year}</span>
-              </time>
-
-              <div class="event__body">
-                <p class="event__away" data-away hidden />
-                <h3 class="event__title">{tr(e.data.title, locale)}</h3>
-                <p class="event__time">{e.time}</p>
-                {e.data.location && (
-                  <p class="event__where">
-                    <span class="visually-hidden">{t('events.location')}: </span>
-                    <strong>{tr(e.data.location, locale)}</strong>
-                    {e.data.address && (
-                      <>
-                        <br />
-                        <span class="event__address">{e.data.address}</span>
-                      </>
-                    )}
-                  </p>
-                )}
-                {e.data.description && <p class="event__desc">{tr(e.data.description, locale)}</p>}
-                {button && (
-                  <p class="event__action">
-                    <a
-                      class:list={['button', button.quiet && 'button--quiet']}
-                      href={button.href}
-                      rel={button.rel}
-                      hreflang={button.hreflang}
-                    >
-                      {button.label}
-                    </a>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* The row this event becomes in the past list, for the script to swap in once it is over. */}
+      upcoming.map((e) => (
+        <EventCard event={e} locale={locale}>
+          {/* The row this event becomes in the collapsed past list, for the script to swap in once
+              it is over. On the Events page there is no row: the card itself moves. */}
+          {!full && (
             <template>
               <li>
                 <time datetime={e.datetime}>{e.pastDate}</time>
-                <span>{tr(e.data.title, locale)}</span>
+                <a href={`${eventsPage.href}#${e.id}`} hreflang={eventsHreflang}>
+                  {tr(e.data.title, locale)}
+                </a>
               </li>
             </template>
-          </li>
-        )
-      })
+          )}
+        </EventCard>
+      ))
     }
   </ul>
 
   <p class="events__empty" data-empty hidden={upcoming.length > 0}>{t('events.none')}</p>
 
   {/* Always rendered, so the script has somewhere to put an event that ends after the build. */}
-  <details class="events__past" data-past hidden={past.length === 0}>
-    <summary>{t('events.past')}</summary>
-    <ul class="events__past-list" data-list="past">
-      {
-        past.map((e) => (
-          <li>
-            <time datetime={e.datetime}>{e.pastDate}</time>
-            <span>{tr(e.data.title, locale)}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </details>
+  {
+    full ? (
+      <div class="events__past" data-past hidden={past.length === 0}>
+        <h2>{t('events.past')}</h2>
+        <ul class="events__list" data-list="past">
+          {past.map((e) => (
+            <EventCard event={e} locale={locale} past />
+          ))}
+        </ul>
+      </div>
+    ) : (
+      <details class="events__past events__past--collapsed" data-past hidden={past.length === 0}>
+        <summary>{t('events.past')}</summary>
+        <ul class="events__past-list" data-list="past">
+          {past.map((e) => (
+            <li>
+              <time datetime={e.datetime}>{e.pastDate}</time>
+              <a href={`${eventsPage.href}#${e.id}`} hreflang={eventsHreflang}>
+                {tr(e.data.title, locale)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
 </section>
 
 <script>
   // Two jobs in the visitor's browser, because the page may have been built days ago. Progressive
   // enhancement: with scripting off, the build-time split stands and there is no countdown.
   //
-  //   1. An event that is already over leaves the cards for the past list, as the row it carries.
+  //   1. An event that is already over leaves the upcoming cards for the past list: as the
+  //      one-line row it carries, or on the Events page as the card itself, minus its button.
   //   2. Every other event shows how many days away it is, counted in Dallas calendar days.
   const dallasDay = (date: Date) =>
     new Intl.DateTimeFormat('en-CA', {
@@ -248,12 +141,19 @@ const photoSizes = (count: number) => {
     const today = dayNumber(dallasDay(now))
     for (const card of Array.from(upcoming.querySelectorAll<HTMLElement>(':scope > li[data-ends]'))) {
       if (new Date(card.dataset.ends!).getTime() < now.getTime()) {
-        const row = card.querySelector('template')
-        if (row && past && pastBox) {
-          past.prepend(row.content.cloneNode(true))
+        if (past && pastBox) {
+          const row = card.querySelector('template')
+          if (row) {
+            past.prepend(row.content.cloneNode(true))
+            card.remove()
+          } else {
+            for (const el of card.querySelectorAll('[data-away], [data-action]')) el.remove()
+            past.prepend(card)
+          }
           pastBox.hidden = false
+        } else {
+          card.remove()
         }
-        card.remove()
         continue
       }
 
@@ -297,182 +197,17 @@ const photoSizes = (count: number) => {
     }
   }
 
-  /* Photos across the top, if any; below them the date block beside the details. */
-  .event {
-    background: var(--paper-raised);
-    border: 2px solid var(--ink);
-  }
-
-  .event__photos {
-    margin: 0;
-    border-block-end: 2px solid var(--ink);
-  }
-
-  .event__frames {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-  }
-
-  /* All the photos in one row, sharing the width, so each is drawn smaller the more there are.
-     The shape changes with the count to keep the row a sensible height: one photo at 4:3, two
-     cut wider at 3:2 so the pair is not twice as tall as one, and three or more square, so they
-     do not shrink to slivers. */
-  .event__frames :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    filter: var(--photo-filter);
-    background: var(--paper-sunk);
-  }
-
-  .event__frames[data-count='1'] :global(img) {
-    aspect-ratio: 4 / 3;
-  }
-
-  .event__frames[data-count='2'] :global(img) {
-    aspect-ratio: 3 / 2;
-  }
-
-  .event__frames :global(img + img) {
-    border-inline-start: 2px solid var(--ink);
-  }
-
-  .event__photos figcaption {
-    padding: var(--space-2xs) var(--space-s);
-    border-block-start: 2px solid var(--ink);
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
-  }
-
-  .event__main {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  /* The date as a block in the ink colour: month and year in the mono face, the day in the
-     stencil face, one of the few places it appears. */
-  .event__date {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-width: 6.5rem;
-    padding: var(--space-s) var(--space-m);
-    background: var(--ink);
-    color: var(--paper);
-    text-align: center;
-  }
-
-  .event__month,
-  .event__year {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .event__month {
-    font-size: 0.8rem;
-  }
-
-  .event__day {
-    font-family: var(--font-headline), Impact, 'Arial Narrow', sans-serif;
-    font-size: var(--text-3xl);
-    font-weight: 900;
-    line-height: 0.9;
-  }
-
-  .event__year {
-    font-size: var(--text-xs);
-  }
-
-  .event__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    min-width: 0;
-    padding: var(--space-m);
-  }
-
-  /* The countdown. No `display` here, or it would override the `hidden` it starts with. */
-  .event__away {
-    align-self: flex-start;
-    padding: 0.15em 0.6em;
-    background: var(--signal);
-    color: var(--signal-ink);
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .event__title {
-    font-size: var(--text-xl);
-  }
-
-  /* The flex gap spaces the body; this cancels the gap global.css puts after every heading. */
-  .event__title + * {
-    margin-block-start: 0;
-  }
-
-  .event__time {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
-  }
-
-  .event__where {
-    font-size: var(--text-sm);
-  }
-
-  .event__address,
-  .event__desc {
-    color: var(--ink-muted);
-  }
-
-  .event__desc {
-    font-size: var(--text-sm);
-  }
-
-  .event__action {
-    padding-block-start: var(--space-xs);
-  }
-
-  /* The card's button at the nav's smaller size, as `Header.astro` does for the same pair. */
-  .event__action .button {
-    font-size: 1rem;
-    padding: 0.35rem 0.9rem 0.45rem;
-  }
-
-  /* On a narrow phone the date goes above the details, as a line rather than a block. */
-  @media (max-width: 30rem) {
-    .event__main {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .event__date {
-      flex-direction: row;
-      justify-content: flex-start;
-      align-items: baseline;
-      gap: var(--space-xs);
-      padding-block: var(--space-xs);
-    }
-
-    .event__day {
-      font-size: var(--text-2xl);
-    }
-  }
-
   .events__empty {
     color: var(--ink-muted);
     margin-block-start: var(--space-s);
   }
 
+  /* No `display` on either form, or it would override the `hidden` they start with. */
   .events__past {
+    margin-block-start: var(--space-2xl);
+  }
+
+  .events__past--collapsed {
     margin-block-start: var(--space-l);
     font-size: var(--text-sm);
   }

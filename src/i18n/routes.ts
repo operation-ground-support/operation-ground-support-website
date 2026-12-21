@@ -37,7 +37,7 @@ export const PAGE_KEYS = [
   'donate',
   'volunteer',
   'about',
-  'updates',
+  'events',
   'contact',
 ] as const
 export type PageKey = (typeof PAGE_KEYS)[number]
@@ -57,13 +57,13 @@ export const routes: Record<PageKey, Record<Locale, string | null>> = {
   donate: { en: '/donate', es: '/es/donar' },
   volunteer: { en: '/volunteer', es: '/es/voluntariado' },
   about: { en: '/about', es: '/es/quienes-somos' },
-  updates: { en: '/updates', es: '/es/novedades' },
+  events: { en: '/events', es: '/es/eventos' },
   contact: { en: '/contact', es: '/es/contacto' },
 }
 
 export const NAV_ORDER: PageKey[] = [
   'partners',
-  'updates',
+  'events',
   'about',
   'contact',
   'volunteer',
@@ -133,7 +133,7 @@ export function localeFromUrl(url: URL): Locale {
  * control — a visitor who asked for Spanish should end up somewhere Spanish.
  *
  * Pass the current page's own key; there is no reverse lookup by URL, because that would guess
- * wrong on dynamic routes like `/updates/some-post`.
+ * wrong on any dynamic route, whose URL is not in the table.
  */
 export function switchLocale(key: PageKey, to: Locale): { href: string; isHomeFallback: boolean } {
   const direct = routes[key][to]

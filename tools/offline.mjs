@@ -103,7 +103,7 @@ async function main() {
     await fs.writeFile(full, text)
   }
 
-  // A sitemap and an rss feed are addressed to crawlers and carry absolute production URLs.
+  // A sitemap and robots.txt are addressed to crawlers and carry absolute production URLs.
   // In a folder being emailed to a person they are noise at best and confusing at worst.
   for (const junk of ['sitemap-index.xml', 'sitemap-0.xml', 'robots.txt']) {
     await fs.rm(path.join(OUT, junk), { force: true })

@@ -109,20 +109,15 @@ if (untranslated.length === 0) {
 
 // 4 -----------------------------------------------------------------------------------------
 // `_EXAMPLE_` files are kept permanently as reference, so their presence is not the problem. The
-// problem is one of them losing `draft: true` and rendering as if it were real — for an event,
-// sending someone to a distribution that is not happening; for an update, announcing one. That is
-// worth failing the build over rather than warning about, because the warning would be
-// indistinguishable from the routine noise of a fixture that is supposed to be there.
+// problem is one of them losing `draft: true` and rendering as if it were real, sending someone
+// to a distribution that is not happening. That is worth failing the build over rather than
+// warning about, because the warning would be indistinguishable from the routine noise of a
+// fixture that is supposed to be there.
 console.log(bold('\nReference files'))
-const examples = []
-for (const dir of ['src/content/events', 'src/content/updates']) {
-  for (const f of await readdir(dir)) {
-    if (/_EXAMPLE_/i.test(f)) examples.push(path.join(dir, f))
-  }
-}
+const EVENTS = 'src/content/events'
+const examples = (await readdir(EVENTS)).filter((f) => /_EXAMPLE_/i.test(f)).map((f) => path.join(EVENTS, f))
 const live = []
 for (const file of examples) {
-  // Matches `draft: true` in YAML and in Markdown frontmatter alike.
   if (!/^draft:\s*true\s*$/m.test(await readFile(file, 'utf8'))) live.push(file)
 }
 if (examples.length === 0) {

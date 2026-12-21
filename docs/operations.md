@@ -125,7 +125,8 @@ Netlify and GitHub Pages take the same two settings. Nothing in this project dep
 runtime, which is the point.
 
 `public/_redirects` sends the Squarespace site's old addresses (`/home`, `/contact-us`,
-`/sign-up`) to their new pages. Cloudflare Pages and Netlify read it; on GitHub Pages it is ignored
+`/sign-up`) to their new pages, and the retired Updates page (`/updates`, `/es/novedades`) to
+Events. Cloudflare Pages and Netlify read it; on GitHub Pages it is ignored
 and those links would 404.
 
 ## Scheduled rebuilds
@@ -184,5 +185,5 @@ stale site is worse in front of a funder than a plain current one.
 So either the Markdown-and-pull-request workflow in
 [docs/content-guide.md](content-guide.md) is genuinely learnable by someone else at the
 organization — test this by having them do it once, unaided — or wire in a git-backed CMS
-(Sveltia or Decap) so a non-technical person can post an update without a terminal. `src/content/`
+(Sveltia or Decap) so a non-technical person can add an event without a terminal. `src/content/`
 is already structured for that. Decide before the site launches, not after.

@@ -1,0 +1,270 @@
+---
+/**
+ * One event as a card: a row of its photos if it has any, a date block, and the details. An
+ * upcoming event also gets a countdown, which the script in `EventList.astro` fills in, and a
+ * button when it has a sign-up link. A past event gets neither.
+ *
+ * The cards are square and bordered, in a site that otherwise avoids cards, because each is one
+ * real, dated event rather than one of a set of features.
+ *
+ * The card's `id` is the event's file name, so `/events#2026-12-05-holiday-card-writing` opens the
+ * Events page at that event. The collapsed past list on the homepage links to the cards this way.
+ */
+import { Image } from 'astro:assets'
+import { useTranslations } from '../i18n/ui'
+import { tr } from '../i18n/content'
+import type { Locale } from '../i18n/routes'
+import type { EventItem } from '../lib/events'
+
+interface Props {
+  event: EventItem
+  locale: Locale
+  /** The event is over: no countdown and no sign-up button. */
+  past?: boolean
+}
+
+const { event: e, locale, past = false } = Astro.props
+const t = useTranslations(locale)
+const { photos, photoCaption, signUpUrl, signUpLabel } = e.data
+
+/** The photos share the card's width equally. 40rem is a card in the two-column grid. */
+const photoSizes = (count: number) => {
+  const share = (whole: number) => Math.round((whole / count) * 100) / 100
+  return `(max-width: 56rem) ${share(100)}vw, ${share(40)}rem`
+}
+---
+
+<li class="event" id={e.id} data-ends={past ? undefined : e.ends.toISOString()} data-day={past ? undefined : e.day}>
+  {
+    photos.length > 0 && (
+      <figure class="event__photos">
+        <div class="event__frames" data-count={photos.length}>
+          {photos.map((photo) => (
+            <Image
+              src={photo.src}
+              alt={tr(photo.alt, locale)}
+              widths={[400, 600, 900, 1200]}
+              sizes={photoSizes(photos.length)}
+              loading="lazy"
+              decoding="async"
+              style={photo.focus && `object-position: ${photo.focus}`}
+            />
+          ))}
+        </div>
+        {photoCaption && <figcaption>{tr(photoCaption, locale)}</figcaption>}
+      </figure>
+    )
+  }
+
+  <div class="event__main">
+    <time class="event__date" datetime={e.datetime}>
+      <span class="event__month">{e.month}</span>
+      <span class="event__day">{e.dayOfMonth}</span>
+      <span class="event__year">{e.year}</span>
+    </time>
+
+    <div class="event__body">
+      {!past && <p class="event__away" data-away hidden />}
+      <h3 class="event__title">{tr(e.data.title, locale)}</h3>
+      <p class="event__time">{e.time}</p>
+      {
+        e.data.location && (
+          <p class="event__where">
+            <span class="visually-hidden">{t('events.location')}: </span>
+            <strong>{tr(e.data.location, locale)}</strong>
+            {e.data.address && (
+              <>
+                <br />
+                <span class="event__address">{e.data.address}</span>
+              </>
+            )}
+          </p>
+        )
+      }
+      {e.data.description && <p class="event__desc">{tr(e.data.description, locale)}</p>}
+      {
+        !past && signUpUrl && (
+          <p class="event__action" data-action>
+            <a class="button" href={signUpUrl} rel="noopener">
+              {signUpLabel ? tr(signUpLabel, locale) : t('cta.volunteer')}
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+
+  <slot />
+</li>
+
+<style>
+  /* Photos across the top, if any; below them the date block beside the details. */
+  .event {
+    background: var(--paper-raised);
+    border: 2px solid var(--ink);
+  }
+
+  .event__photos {
+    margin: 0;
+    border-block-end: 2px solid var(--ink);
+  }
+
+  .event__frames {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  /* All the photos in one row, sharing the width, so each is drawn smaller the more there are.
+     The shape changes with the count to keep the row a sensible height: one photo at 4:3, two
+     cut wider at 3:2 so the pair is not twice as tall as one, and three or more square, so they
+     do not shrink to slivers. */
+  .event__frames :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    filter: var(--photo-filter);
+    background: var(--paper-sunk);
+  }
+
+  .event__frames[data-count='1'] :global(img) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .event__frames[data-count='2'] :global(img) {
+    aspect-ratio: 3 / 2;
+  }
+
+  .event__frames :global(img + img) {
+    border-inline-start: 2px solid var(--ink);
+  }
+
+  .event__photos figcaption {
+    padding: var(--space-2xs) var(--space-s);
+    border-block-start: 2px solid var(--ink);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .event__main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  /* The date as a block in the ink colour: month and year in the mono face, the day in the
+     stencil face, one of the few places it appears. */
+  .event__date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 6.5rem;
+    padding: var(--space-s) var(--space-m);
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+  }
+
+  .event__month,
+  .event__year {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .event__month {
+    font-size: 0.8rem;
+  }
+
+  .event__day {
+    font-family: var(--font-headline), Impact, 'Arial Narrow', sans-serif;
+    font-size: var(--text-3xl);
+    font-weight: 900;
+    line-height: 0.9;
+  }
+
+  .event__year {
+    font-size: var(--text-xs);
+  }
+
+  .event__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-width: 0;
+    padding: var(--space-m);
+  }
+
+  /* The countdown. No `display` here, or it would override the `hidden` it starts with. */
+  .event__away {
+    align-self: flex-start;
+    padding: 0.15em 0.6em;
+    background: var(--signal);
+    color: var(--signal-ink);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .event__title {
+    font-size: var(--text-xl);
+  }
+
+  /* The flex gap spaces the body; this cancels the gap global.css puts after every heading. */
+  .event__title + * {
+    margin-block-start: 0;
+  }
+
+  .event__time {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .event__where {
+    font-size: var(--text-sm);
+  }
+
+  .event__address,
+  .event__desc {
+    color: var(--ink-muted);
+  }
+
+  .event__desc {
+    font-size: var(--text-sm);
+  }
+
+  .event__action {
+    padding-block-start: var(--space-xs);
+  }
+
+  /* The card's button at the nav's smaller size, as `Header.astro` does for the same pair. */
+  .event__action .button {
+    font-size: 1rem;
+    padding: 0.35rem 0.9rem 0.45rem;
+  }
+
+  /* On a narrow phone the date goes above the details, as a line rather than a block. */
+  @media (max-width: 30rem) {
+    .event__main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .event__date {
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: var(--space-xs);
+      padding-block: var(--space-xs);
+    }
+
+    .event__day {
+      font-size: var(--text-2xl);
+    }
+  }
+</style>

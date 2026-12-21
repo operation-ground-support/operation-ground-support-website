@@ -37,7 +37,7 @@ other, never both; the site refuses to build otherwise, and says why.
 
 **The button** says "Volunteer" and opens `signUpUrl`. When the form is for this event alone
 rather than the general volunteer sign-up, set `signUpLabel` as above. An event with no
-`signUpUrl` gets a "Follow updates" button instead, once there is at least one update posted.
+`signUpUrl` has no button.
 
 **Photos** are optional, as many as you like, in a row across the top of the card; the more there
 are, the smaller each one is drawn. Put each beside the event's file with
@@ -47,5 +47,7 @@ list them under `photos`, each with `alt` text. A `photoCaption` is optional: on
 photos saying what they show and when. The example file has the full layout. Anyone recognisable should have agreed to be on the website (a child through a parent or
 guardian).
 
-Old files can stay. Past events move into the collapsed "Past" list automatically, and a short
-visible history of things that actually happened is worth more than an empty page.
+Old files can stay. Once an event is over it moves to the past events automatically: on the
+Events page as a full card with its photos, and on the homepage and Volunteer page as a line in a
+collapsed list. A visible history of things that actually happened is worth more than an empty
+page.

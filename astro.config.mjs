@@ -5,7 +5,7 @@ import { checkInternalLinks } from './integrations/check-internal-links.mjs'
 
 // https://astro.build/config
 export default defineConfig({
-  // `site` is only used to build absolute URLs for the sitemap, RSS feed, and canonical tags.
+  // `site` is only used to build absolute URLs for the sitemap, canonical tags, and link previews.
   // It is the one place that knows the production hostname; nothing else should hardcode it.
   site: 'https://operation-ground-support.org',
 

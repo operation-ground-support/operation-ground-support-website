@@ -18,9 +18,7 @@ import TaxCode from './TaxCode.astro'
 import MetricRow from './MetricRow.astro'
 import EventList from './EventList.astro'
 import { org } from '../data/org'
-import { navLink, pick, type Locale } from '../i18n/routes'
-import { getCollection } from 'astro:content'
-import { formatDate } from '../i18n/ui'
+import { pick, type Locale } from '../i18n/routes'
 
 interface Props {
   locale: Locale
@@ -30,16 +28,7 @@ const { locale } = Astro.props
 
 const text = {
   eyebrow: { en: 'Dallas, Texas', es: 'Dallas, Texas' },
-  recent: { en: 'Recent updates', es: 'Novedades recientes' },
-  all: { en: 'All updates', es: 'Todas las novedades' },
 }
-
-// Posts are written in one language and not auto-translated, so each homepage lists its own.
-const updates = (await getCollection('updates', ({ data }) => !data.draft && data.lang === locale))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 2)
-
-const allUpdates = navLink('updates', locale)
 ---
 
 <p class="eyebrow">{pick(text.eyebrow, locale)}</p>
@@ -60,30 +49,6 @@ const allUpdates = navLink('updates', locale)
 <BridgeChain locale={locale} />
 
 <Programs locale={locale} />
-
-{
-  updates.length > 0 && (
-    <section class="recent">
-      <h2>{pick(text.recent, locale)}</h2>
-      <ul>
-        {updates.map((post) => (
-          <li>
-            <time datetime={post.data.date.toISOString().slice(0, 10)}>
-              {formatDate(post.data.date, locale)}
-            </time>
-            <a href={`/updates/${post.id}`}>{post.data.title}</a>
-            {post.data.summary && <p>{post.data.summary}</p>}
-          </li>
-        ))}
-      </ul>
-      <p>
-        <a href={allUpdates.href} hreflang={allUpdates.isFallback ? allUpdates.lang : undefined}>
-          {pick(text.all, locale)}
-        </a>
-      </p>
-    </section>
-  )
-}
 
 {/* The bridge itself, just before the band that asks for help building it. */}
 <BridgeCrossing locale={locale} />
@@ -115,37 +80,5 @@ const allUpdates = navLink('updates', locale)
 
   .lede {
     margin-block-start: var(--space-m);
-  }
-
-  .recent {
-    margin-block-start: var(--space-2xl);
-  }
-
-  .recent ul {
-    list-style: none;
-    padding: 0;
-    margin-block: var(--space-m);
-  }
-
-  .recent li {
-    padding-block: var(--space-s);
-    border-block-start: 1px solid var(--rule);
-  }
-
-  .recent time {
-    display: block;
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: var(--text-xs);
-    color: var(--ink-faint);
-  }
-
-  .recent a {
-    font-weight: 500;
-  }
-
-  .recent p {
-    color: var(--ink-muted);
-    font-size: var(--text-sm);
-    margin-block-start: var(--space-3xs);
   }
 </style>

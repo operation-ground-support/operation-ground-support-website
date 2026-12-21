@@ -47,7 +47,7 @@ The site is type-led on purpose. Do not introduce:
 - a third button treatment — solid (`.button`) and outline (`.button--quiet`) are the whole
   vocabulary. The homepage doors use those classes directly; the nav redraws the same pair at its
   own smaller size in `Header.astro`
-- rounded "card" containers. The event cards in `EventList.astro` are square, and allowed because
+- rounded "card" containers. The event cards in `EventCard.astro` are square, and allowed because
   each one is a real, dated event, not a feature
 - a photo slot that nobody has a photograph for — add the photograph when it exists, not a
   placeholder for it. An event card has no photo area until its file lists a photo
@@ -56,7 +56,7 @@ Photo-hungry layouts generate demand for roughly twenty images the organization 
 that pressure is what pushes small nonprofits toward stock and synthetic filler. Eight to twelve
 real photographs are enough for this whole site, and each one goes through `Photo.astro`, which
 requires a caption so the image has to earn its place. An event's photos are the exception: they
-are listed in its file and drawn by `EventList.astro`, whose schema requires alt text for each but
+are listed in its file and drawn by `EventCard.astro`, whose schema requires alt text for each but
 leaves the caption (`photoCaption`) optional. They go in beside the event file through
 `just add-event-photo`, which strips their location metadata as `just add-photo` does.
 
@@ -100,8 +100,8 @@ and metadata are `--font-mono`.
   the gap on the page — but it is a truthy string. Anything that *consumes* a fact rather than
   displaying it (the audit, the JSON-LD in `Base.astro`) must test it with `isPlaceholder` from
   `src/lib/placeholder.ts`, or it will publish the placeholder as the answer.
-- **`_EXAMPLE_` files are permanent references** in `events/` and `updates/`, and must stay
-  `draft: true`; `just audit` fails the build if one does not.
+- **The `_EXAMPLE_` file is a permanent reference** in `events/`, and must stay `draft: true`;
+  `just audit` fails the build if it does not.
 
 ## Things that fail silently
 

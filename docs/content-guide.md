@@ -7,39 +7,12 @@ You can edit these files on github.com directly: browse to the file, click the p
 the change, and choose "Create a new branch and start a pull request". Someone reviews it and the
 site updates itself a minute after it is merged.
 
-## Updates
-
-Short posts, in `src/content/updates/`. One file each, named `YYYY-MM-DD-a-short-title.md`.
-
-```markdown
----
-title: 120 bags out the door in August
-date: 2026-09-02
-lang: en
-draft: false
----
-
-Three sentences about a specific week beats an announcement. What came in, what went out, what ran
-short.
-```
-
-Set `draft: true` to keep something in the repo without publishing it. Set `lang: es` for a post
-written in Spanish. Add `summary:` with one sentence if you want a line under the title in the list
-of updates and in the RSS feed; without it, the title stands alone.
-
-The quickest way to start one is to copy the `_EXAMPLE_` file in that folder, rename it, and delete
-its `draft: true` line when it is ready. Leave the example itself where it is — it is kept on
-purpose, and the site's checks fail if it ever loses its own `draft: true`.
-
-Do not round numbers up, and do not publish a figure nobody counted. "Roughly 40 bags in a typical
-week" is more persuasive to a funder than "thousands served", because it sounds like someone was
-counting.
-
 ## Events
 
 One file per event in `src/content/events/`. Copy the `_EXAMPLE_` file there — it has every field
 filled in and a comment on each — and delete its `draft: true` line once the event is confirmed.
-`src/content/events/README.md` has the short version.
+Leave the example itself where it is — it is kept on purpose, and the site's checks fail if it ever
+loses its own `draft: true`. `src/content/events/README.md` has the short version.
 
 If the time is not set yet, give the day alone (`date: 2026-12-05`) and the event says the time is
 to be confirmed. A sign-up form made for one event can have its own button text, such as "Sign up
@@ -47,8 +20,11 @@ for this event". An event can also show photos from an earlier time; send those 
 whoever maintains the site, as with any photo (see Photographs below), and say if you want a
 line under them saying what they show and when.
 
-Past events move into a collapsed list automatically; leave them there, since a visible history of
-things that actually happened is worth more than an empty page.
+Once an event is over it moves to the past events automatically. The Events page shows every past
+event in full, photos included; the homepage and the Volunteer page list the latest few by name in
+a collapsed list. Leave old files in place, since a visible history of things that actually
+happened is worth more than an empty page. Photos added after the day are worth it for the same
+reason.
 
 Commas are fine in a plain value. Two things are not: a colon followed by a space (`Note: bring
 coats`) and a `#` after a space, which starts a comment and silently cuts the rest of the line off.
@@ -65,6 +41,10 @@ Anything currently set to `null` is a fact nobody has supplied yet, and the site
 rather than showing an empty one. Run `just audit` (or ask whoever is maintaining the site) to see
 the list. The largest gaps right now are at least one counted number, a scan of the IRS
 determination letter, and the founding year — those are what a grant reviewer looks for first.
+
+Do not round numbers up, and do not publish a figure nobody counted. "Roughly 40 bags in a typical
+week" is more persuasive to a funder than "thousands served", because it sounds like someone was
+counting.
 
 ## Photographs
 
