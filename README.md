@@ -63,7 +63,6 @@ src/
   lib/placeholder.ts    the rule that "(… TODO)" copy is a gap, not a fact
   content.config.ts     schemas for the content collections
   content/
-    updates/            short posts                            ← edited weekly
     events/             distributions and drives               ← edited weekly
   layouts/Base.astro    the page shell
   components/           shared pieces

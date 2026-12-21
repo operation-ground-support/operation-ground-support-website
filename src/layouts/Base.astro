@@ -82,11 +82,11 @@ const sameAs = Object.values(org.social).filter(known)
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="alternate" type="application/rss+xml" title={`${org.name} — ${t('updates.heading')}`} href="/rss.xml" />
 
-    {/* Preloaded only on pages keyed `home`, where it sets the headline at the top. Elsewhere it
-        sets only event day numbers, further down, and loads when they are reached. */}
-    <Font cssVariable="--font-headline" preload={pageKey === 'home'} />
+    {/* Preloaded on the homepage, where it sets the headline at the top, and on the Events page,
+        where it sets the first card's day number. Elsewhere it sets only event day numbers,
+        further down, and loads when they are reached. */}
+    <Font cssVariable="--font-headline" preload={pageKey === 'home' || pageKey === 'events'} />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-sans" preload />
     {/* Not preloaded: it only sets small labels, and a moment in a fallback mono costs nothing. */}

@@ -16,7 +16,7 @@ const en = {
   'nav.donate': 'Donate',
   'nav.volunteer': 'Volunteer',
   'nav.about': 'About',
-  'nav.updates': 'Updates',
+  'nav.events': 'Events',
   'nav.contact': 'Contact',
   'nav.skipToContent': 'Skip to content',
   /** Marker on a nav link whose page is only available in English. */
@@ -35,9 +35,6 @@ const en = {
    */
   'bar.switchToHome': 'This page is only in Spanish. Go to the English home page.',
 
-  'updates.heading': 'Updates',
-  'updates.none': 'No updates posted yet.',
-
   'events.heading': 'Upcoming',
   'events.past': 'Past Events',
   'events.none': 'Nothing is scheduled at the moment.',
@@ -45,8 +42,6 @@ const en = {
   'events.location': 'Location',
   /** In place of the hours, for an event that has a `date` but no `start` yet. */
   'events.timeTbd': 'Time to be confirmed',
-  /** The button on an event with no sign-up link, pointing at the updates page. */
-  'events.followUpdates': 'Follow updates',
   /** The countdown on an upcoming event, filled in by the visitor's browser. `{n}` is the count. */
   'events.today': 'Today',
   'events.tomorrow': 'Tomorrow',
@@ -71,7 +66,7 @@ const es: Record<keyof typeof en, string> = {
   'nav.donate': 'Donar',
   'nav.volunteer': 'Voluntariado',
   'nav.about': 'Quiénes somos',
-  'nav.updates': 'Novedades',
+  'nav.events': 'Eventos',
   'nav.contact': 'Contacto',
   'nav.skipToContent': 'Saltar al contenido',
   'nav.inOtherLanguage': 'en inglés',
@@ -84,15 +79,11 @@ const es: Record<keyof typeof en, string> = {
   'bar.otherLanguage': 'English',
   'bar.switchToHome': 'Esta página solo está en inglés. Ir al inicio en español.',
 
-  'updates.heading': 'Novedades',
-  'updates.none': 'Todavía no hay novedades.',
-
   'events.heading': 'Próximos eventos',
   'events.past': 'Eventos anteriores',
   'events.none': 'No hay nada programado por el momento.',
   'events.location': 'Lugar',
   'events.timeTbd': 'Hora por confirmar',
-  'events.followUpdates': 'Seguir las novedades',
   'events.today': 'Hoy',
   'events.tomorrow': 'Mañana',
   'events.daysAway': 'Faltan {n} días',

@@ -3,9 +3,9 @@
  * require touching a `.astro` file.
  *
  * The split is deliberate. Page prose is written once and edited rarely, so it lives in the page
- * components. `updates` and `events` change weekly and are the material that proves to
- * a visitor (and to a grant reviewer) that the organization is alive, so they are plain data
- * files that a non-developer can edit. When a git-backed CMS is added later, point it at
+ * components. `events` change weekly and are the material that proves to a visitor (and to a
+ * grant reviewer) that the organization is alive, so they are plain data files that a
+ * non-developer can edit. When a git-backed CMS is added later, point it at
  * `src/content/` and nothing else has to move.
  *
  * Every schema below is validated at build time, so a malformed file fails the build instead of
@@ -32,26 +32,6 @@ const localized = z.union([
     es: z.string().optional(),
   }),
 ])
-
-/**
- * Short posts. Not a blog in the sense of essays — a distribution happened, a shelf is empty, a
- * partner joined. Three sentences is a perfectly good update.
- */
-const updates = defineCollection({
-  loader: glob({ base: './src/content/updates', pattern: '**/*.md' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    /** Optional: one sentence for the index page and the RSS feed. Leave it out and the title stands alone. */
-    summary: z.string().optional(),
-    /** Which language this post is written in. Posts are not auto-translated. */
-    lang: z.enum(['en', 'es']).default('en'),
-    /** Set true to keep a draft in the repo without publishing it. */
-    draft: z.boolean().default(false),
-    /** Credit the photographer/author if it is not the organization generally. */
-    byline: z.string().optional(),
-  }),
-})
 
 /**
  * Distributions, drives, and volunteer days.
@@ -105,11 +85,9 @@ const events = defineCollection({
         /** Optional: one line under the photos, saying what they show and when. */
         photoCaption: localized.optional(),
         /**
-         * Keep a file in the repo without publishing it. Same field and same meaning as `updates`.
-         *
-         * Two uses: an event being drafted before it is confirmed, and the permanent `_EXAMPLE_`
-         * reference files, which must never render — an example event on the live site sends
-         * someone to a distribution that is not happening.
+         * Keep a file in the repo without publishing it. Two uses: an event being drafted before
+         * it is confirmed, and the permanent `_EXAMPLE_` reference file, which must never render —
+         * an example event on the live site sends someone to a distribution that is not happening.
          */
         draft: z.boolean().default(false),
       })
@@ -123,4 +101,4 @@ const events = defineCollection({
       }),
 })
 
-export const collections = { updates, events }
+export const collections = { events }

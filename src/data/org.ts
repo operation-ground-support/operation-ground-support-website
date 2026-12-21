@@ -78,7 +78,7 @@ export const org = {
    */
   legalName,
 
-  /** Main statement: the first sentence of the homepage lede, the About lede, and the RSS feed's description. */
+  /** Main statement: the first sentence of the homepage lede and the About lede. */
   mission: {
     en: 'Operation Ground Support (OGS) is a 501(c)(3) nonprofit organization dedicated to serving our neighbors in Dallas.',
     es: 'Operation Ground Support (OGS) es una organización sin fines de lucro 501(c)(3) dedicada a servir a nuestros vecinos en Dallas.',
