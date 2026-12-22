@@ -33,7 +33,9 @@ the date and time in Dallas time, whatever offset you write.
 
 **No time yet?** Write `date: 2026-09-13` in place of `start` and `end`. The card shows the day
 and says the time is to be confirmed. Swap it for `start` once the time is set. Give one or the
-other, never both; the site refuses to build otherwise, and says why.
+other, never both; the site refuses to build otherwise, and says why. Once the day has passed the
+card shows no time at all, so `date` also suits an event added afterwards whose times nobody
+recorded.
 
 **The button** says "Volunteer" and opens `signUpUrl`. When the form is for this event alone
 rather than the general volunteer sign-up, set `signUpLabel` as above. An event with no

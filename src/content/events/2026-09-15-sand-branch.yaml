@@ -1,0 +1,26 @@
+
+draft: true # TODO fix the date and add other picture
+
+title:
+  en: Sand Branch outreach
+  es: Alcance comunitario en Sand Branch
+
+date: 2026-09-15 # NOT the event's day: the day the kits in the photo were packed
+
+location: Sand Branch
+
+photos:
+  - src: ./2026-09-15-sand-branch-prep.jpg
+    alt:
+      en: >-
+        Clear plastic bins labeled Hygiene Kit, Snack Bag, and Tents on a folding table, with a
+        sample hygiene kit of soap, toothpaste, and small bottles and a snack bag of protein bars
+        in front of them.
+      es: >-
+        Cajas de plástico transparente con etiquetas en inglés de kits de higiene, bolsas de
+        bocadillos y tiendas de campaña sobre una mesa plegable, con un kit de higiene de muestra
+        (jabón, pasta de dientes y frasquitos) y una bolsa de bocadillos con barras de proteína
+        delante.
+photoCaption:
+  en: Hygiene kits, snack bags, and tents packed for Sand Branch, September 15, 2026
+  es: Kits de higiene, bolsas de bocadillos y tiendas de campaña preparados para Sand Branch, 15 de septiembre de 2026

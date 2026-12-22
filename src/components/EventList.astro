@@ -147,7 +147,7 @@ const eventsHreflang = eventsPage.isFallback ? eventsPage.lang : undefined
             past.prepend(row.content.cloneNode(true))
             card.remove()
           } else {
-            for (const el of card.querySelectorAll('[data-away], [data-action]')) el.remove()
+            for (const el of card.querySelectorAll('[data-away], [data-action], [data-tbd]')) el.remove()
             past.prepend(card)
           }
           pastBox.hidden = false
