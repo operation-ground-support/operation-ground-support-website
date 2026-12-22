@@ -32,6 +32,13 @@ const photoSizes = (count: number) => {
   const share = (whole: number) => Math.round((whole / count) * 100) / 100
   return `(max-width: 56rem) ${share(100)}vw, ${share(40)}rem`
 }
+
+/**
+ * A lone photo wider than 4:3, as a group photo often is, keeps its own shape (up to 21:9) rather
+ * than being cut to 4:3 and losing the people at either end.
+ */
+const only = photos.length === 1 ? photos[0].src : undefined
+const ownShape = only && only.width / only.height > 4 / 3 ? Math.min(only.width / only.height, 21 / 9) : undefined
 ---
 
 <li class="event" id={e.id} data-ends={past ? undefined : e.ends.toISOString()} data-day={past ? undefined : e.day}>
@@ -47,7 +54,11 @@ const photoSizes = (count: number) => {
               sizes={photoSizes(photos.length)}
               loading="lazy"
               decoding="async"
-              style={photo.focus && `object-position: ${photo.focus}`}
+              style={
+                [photo.focus && `object-position: ${photo.focus}`, ownShape && `aspect-ratio: ${ownShape.toFixed(3)}`]
+                  .filter(Boolean)
+                  .join('; ') || undefined
+              }
             />
           ))}
         </div>
@@ -66,7 +77,15 @@ const photoSizes = (count: number) => {
     <div class="event__body">
       {!past && <p class="event__away" data-away hidden />}
       <h3 class="event__title">{tr(e.data.title, locale)}</h3>
-      <p class="event__time">{e.time}</p>
+      {
+        // "Time to be confirmed" only while there is still time to confirm it. `data-tbd` lets the
+        // script in `EventList.astro` drop it from a card it moves to the past list.
+        (e.timed || !past) && (
+          <p class="event__time" data-tbd={e.timed ? undefined : ''}>
+            {e.time}
+          </p>
+        )
+      }
       {
         e.data.location && (
           <p class="event__where">
@@ -116,9 +135,9 @@ const photoSizes = (count: number) => {
   }
 
   /* All the photos in one row, sharing the width, so each is drawn smaller the more there are.
-     The shape changes with the count to keep the row a sensible height: one photo at 4:3, two
-     cut wider at 3:2 so the pair is not twice as tall as one, and three or more square, so they
-     do not shrink to slivers. */
+     The shape changes with the count to keep the row a sensible height: one photo at 4:3 (or its
+     own shape, if it is wider; see `ownShape` above), two cut wider at 3:2 so the pair is not
+     twice as tall as one, and three or more square, so they do not shrink to slivers. */
   .event__frames :global(img) {
     display: block;
     width: 100%;

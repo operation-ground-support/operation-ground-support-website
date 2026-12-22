@@ -44,6 +44,8 @@ export async function loadEvents(locale: Locale) {
       return {
         id,
         data,
+        /** Whether it has a clock time. A past event without one shows no time at all. */
+        timed,
         sortsAt: timed ? at.getTime() : at.getTime() + 6 * HOUR,
         ends: timed ? (data.end ?? at) : new Date(at.getTime() + 30 * HOUR),
         /** The event's day in Dallas, for the countdown. */
